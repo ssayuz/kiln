@@ -1,0 +1,28 @@
+@ fib(n int) int {
+    n < 2 ? <- n
+    <- fib(n - 1) + fib(n - 2)
+}
+
+@ is_prime(n int) bool {
+    n < 2 ? <- false
+    i ~ 2
+    loop i * i <= n {
+        n % i == 0 ? <- false
+        i += 1
+    }
+    <- true
+}
+
+@ main {
+    name = "kiln"
+    count ~ 0
+    loop i 0..100 {
+        is_prime(i) ? count += 1
+    }
+    >> "hello from", name
+    >> "primes below 100:", count
+    >> "fib(30) =", fib(30)
+
+    big = count > 20 ? "many" : "few"
+    >> big, -42, true
+}

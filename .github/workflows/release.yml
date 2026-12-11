@@ -1,0 +1,36 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build native kiln.exe (NativeAOT)
+        run: dotnet publish -c Release -r win-x64 -p:PublishAot=true -o dist
+
+      - name: Smoke test
+        run: |
+          dist\kiln.exe build examples\hello.kn -o hello.exe
+          .\hello.exe
+          dist\kiln.exe build examples\features.kn -o features.exe
+          .\features.exe
+          if ($LASTEXITCODE -ne 3) { throw "features.kn should exit with 3, got $LASTEXITCODE" }
+          $global:LASTEXITCODE = 0
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/kiln.exe
+            install.ps1

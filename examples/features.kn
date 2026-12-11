@@ -1,0 +1,75 @@
+// compile-time evaluation: square(12) and gcd(...) become constants in the .exe
+@ square(x int) int { <- x * x }
+
+@ gcd(a int, b int) int {
+    x ~ a
+    y ~ b
+    loop y != 0 {
+        t = x % y
+        x = y
+        y = t
+    }
+    <- x
+}
+
+@ collatz(n int) int {
+    steps ~ 0
+    x ~ n
+    loop x != 1 {
+        x = x % 2 == 0 ? x / 2 : 3 * x + 1
+        steps += 1
+    }
+    <- steps
+}
+
+@ fib(n int) int {
+    n < 2 ? <- n
+    <- fib(n - 1) + fib(n - 2)
+}
+
+@ main int {
+    >> "square(12) =", square(12)
+    >> "gcd(1071, 462) =", gcd(1071, 462)
+
+    // loop control
+    sum ~ 0
+    loop i 0..20 {
+        i % 2 == 0 ? next
+        i > 15 ? stop
+        sum += i
+    }
+    >> "odd sum below 16 =", sum
+
+    // else-if chain
+    loop n 0..4 {
+        n == 0 ? >> "zero"
+        : n == 1 ? >> "one"
+        : >> "many:", n
+    }
+
+    // infinite loop with stop
+    k ~ 0
+    loop {
+        k += 7
+        k > 50 ? stop
+    }
+    >> "k =", k, "max collatz below 10000:"
+
+    best ~ 0
+    time "collatz scan" {
+        loop i 1..10000 {
+            c = collatz(i)
+            c > best ? best = c
+        }
+    }
+    >> best
+
+    time "fib(32) at runtime" {
+        n ~ 32
+        >> fib(n)
+    }
+
+    !! best == 261, "collatz record should be 261"
+    >> -9223372036854775807 - 1, 1_000_000 / 7, -17 % 5, not true or false
+    <- 3
+}

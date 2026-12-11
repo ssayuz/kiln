@@ -1,0 +1,7 @@
+bin/
+obj/
+out/
+pub/
+pub-aot/
+dist/
+*.exe
