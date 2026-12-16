@@ -1,10 +1,10 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Kiln;
 
 static class Program
 {
-    const string Version = "0.1.0";
+    const string Version = "0.1.1";
 
     static int Main(string[] args)
     {
@@ -22,6 +22,7 @@ static class Program
             kiln {Version}
 
             usage:
+              kiln                            paste mode: paste code, it runs
               kiln run <file.kn>              compile and run
               kiln build <file.kn> [-o out]   compile to an .exe
               kiln version
@@ -30,9 +31,12 @@ static class Program
 
     static int Run(string[] args)
     {
-        if (args.Length == 0) { Usage(); return 0; }
+        if (args.Length == 0) return PasteMode();
         switch (args[0])
         {
+            case "help" or "--help" or "-h":
+                Usage();
+                return 0;
             case "version" or "--version" or "-v":
                 Console.WriteLine($"kiln {Version}");
                 return 0;
@@ -60,6 +64,44 @@ static class Program
                 Usage();
                 return 1;
         }
+    }
+
+    /// `kiln` with no arguments: paste code, it runs as soon as it is complete.
+    static int PasteMode()
+    {
+        if (Console.IsInputRedirected)
+        {
+            string file = WritePasted(Console.In.ReadToEnd());
+            return Run(["run", file]);
+        }
+        Console.WriteLine($"kiln {Version}: paste Kiln code (it runs once '@ main' is complete). Ctrl+C to quit, 'kiln help' for commands.");
+        var sb = new System.Text.StringBuilder();
+        while (true)
+        {
+            if (sb.Length == 0) Console.Write("kiln> ");
+            string line = Console.ReadLine();
+            if (line == null) return 0;
+            if (sb.Length == 0 && line.Trim() is "exit" or "quit") return 0;
+            if (sb.Length == 0 && line.Trim().Length == 0) continue;
+            sb.Append(line).Append('\n');
+            string src = sb.ToString();
+            int open = src.Count(c => c == '{'), close = src.Count(c => c == '}');
+            if (open == 0 || open > close || !System.Text.RegularExpressions.Regex.IsMatch(src, @"@\s*main\b")) continue;
+            Thread.Sleep(30);              // a paste arrives all at once; wait for the rest of it
+            if (Console.KeyAvailable) continue;
+            Run(["run", WritePasted(src)]);
+            sb.Clear();
+            Console.WriteLine();
+        }
+    }
+
+    static string WritePasted(string src)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "kiln");
+        Directory.CreateDirectory(dir);
+        string file = Path.Combine(dir, "pasted.kn");
+        File.WriteAllText(file, src);
+        return file;
     }
 
     static bool Compile(string path, string outPath, bool quiet)

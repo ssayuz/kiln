@@ -1,0 +1,77 @@
+// Kiln speed demo:  kiln run speed.kn
+// Same program in Python: python speed.py
+
+@ fib(n int) int {
+    n < 2 ? <- n
+    <- fib(n - 1) + fib(n - 2)
+}
+
+@ is_prime(n int) bool {
+    n < 2 ? <- false
+    n % 2 == 0 ? <- n == 2
+    i ~ 3
+    loop i * i <= n {
+        n % i == 0 ? <- false
+        i += 2
+    }
+    <- true
+}
+
+@ collatz_len(start int) int {
+    x ~ start
+    steps ~ 1
+    loop x != 1 {
+        x = x % 2 == 0 ? x / 2 : 3 * x + 1
+        steps += 1
+    }
+    <- steps
+}
+
+@ main {
+    >> "=== Kiln speed demo ==="
+
+    // 1. recursion: about 30 million function calls
+    n ~ 35
+    time "1) fib(35), 30M calls" {
+        >> "   fib(35) =", fib(n)
+    }
+
+    // 2. counting primes below 2,000,000
+    limit ~ 2_000_000
+    time "2) primes below 2M" {
+        count ~ 0
+        loop i 0..limit {
+            is_prime(i) ? count += 1
+        }
+        >> "   primes =", count
+    }
+
+    // 3. longest Collatz chain below 1,000,000 (about 130M steps)
+    top ~ 1_000_000
+    time "3) collatz below 1M" {
+        best ~ 0
+        best_at ~ 0
+        loop i 1..top {
+            len = collatz_len(i)
+            len > best ? {
+                best = len
+                best_at = i
+            }
+        }
+        >> "   longest chain:", best_at, "->", best, "steps"
+    }
+
+    // 4. a plain loop of 1 billion iterations
+    big ~ 1_000_000_000
+    time "4) 1 billion loop" {
+        sum ~ 0
+        loop i 0..big { sum += i }
+        >> "   sum =", sum
+    }
+
+    // 5. compile-time evaluation: fib(27) is computed by the compiler,
+    //    so at runtime it is just a number
+    time "5) fib(27) folded at compile time" {
+        >> "   fib(27) =", fib(27)
+    }
+}

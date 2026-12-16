@@ -15,6 +15,10 @@ irm https://raw.githubusercontent.com/ssayuz/kiln/main/install.ps1 | iex
 
 `%LOCALAPPDATA%\kiln\bin`에 설치되고 PATH에 등록됩니다. 다시 실행하면 업데이트됩니다.
 
+**설치 후에는 Kiln 코드를 PowerShell 창에 그대로 붙여넣고 Enter만 치면 바로 실행됩니다.** (새 PowerShell 창부터 적용)
+코드가 `@`나 `//`로 시작하면 Kiln으로 인식하고, `@ main`의 중괄호가 다 닫히면 실행합니다.
+cmd에서는 `kiln`만 입력하면 붙여넣기 모드가 열립니다.
+
 ```powershell
 kiln run hello.kn            # 컴파일 후 바로 실행
 kiln build hello.kn          # hello.exe 생성

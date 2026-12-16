@@ -1,4 +1,4 @@
-name: release
+﻿name: release
 
 on:
   push:
@@ -34,3 +34,4 @@ jobs:
           files: |
             dist/kiln.exe
             install.ps1
+            kiln-paste.ps1
