@@ -4,7 +4,9 @@
 # file and run with `kiln run`. Code is recognised when it starts with '@' or '//'.
 # The input is run once its braces are balanced and it contains '@ main'.
 
-if (-not (Get-Module PSReadLine)) { return }
+# Windows PowerShell loads PSReadLine only after the profile has run, so load it here.
+if ($Host.Name -ne 'ConsoleHost') { return }
+try { Import-Module PSReadLine -ErrorAction Stop } catch { return }
 
 Set-PSReadLineKeyHandler -Key Enter -BriefDescription KilnAwareEnter -ScriptBlock {
     $line = $null; $cursor = $null
